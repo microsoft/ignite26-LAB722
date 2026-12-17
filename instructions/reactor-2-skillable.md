@@ -119,7 +119,18 @@ Foundry Toolbox provides a secure and governend toolchain layer away from unpred
 
 Navigate to `https://ai.azure.com` in the lab VM browser to open the **Foundry portal**. Use the same browser session as before. Open your Foundry account, then project **reactor**. Locate the hosted agent named **reactor-research-orchestrator** and the **runtime-research** Toolbox. A registered agent version must actually be active.
 
-Under the project's connected resources, find **reactor-swarm-execution**. Its authentication is **Project Managed Identity**. Compare its target and audience with `$ExecutionUrl`.
+Under the project's connected resources, find **reactor-swarm-execution**. Its authentication is **Project Managed Identity**. Compare its target with `$ExecutionUrl`.
+
+The Foundry portal shows the connection's target but not its audience. To see both, run this in PowerShell:
+
+```powershell
+$v = Get-Content 'C:\Lab\Reactor2\learner-values.json' -Raw | ConvertFrom-Json
+az rest --method get `
+    --url "https://management.azure.com$($v.ExecutionConnectionId)?api-version=2025-06-01" `
+    --query 'properties.{target:target, audience:audience, authType:authType}' -o table
+```
+
+**Expected:** **target** equals `$ExecutionUrl`, **audience** equals `$ExecutionApiAudience` (`api://<execution-api-application-client-id>`), and **authType** is **ProjectManagedIdentity**.
 
 `runtime-research` is the Toolbox; `reactor-swarm-execution` is a connection, not an executable tool. There are three related objects:
 
@@ -213,7 +224,7 @@ Open the **Reactor 2 research app** desktop shortcut.
 The demo credentials are encrypted for the Windows learner account in `C:\Lab\Reactor2\.build-contexts\demo-credentials.clixml`. To retrieve Alice's password privately in your own PowerShell window:
 
 ```powershell
-$demo = Import-Clixml -LiteralPath '.\.build-contexts\demo-credentials.clixml'
+$demo = Import-Clixml -LiteralPath 'C:\Lab\Reactor2\.build-contexts\demo-credentials.clixml'
 $demo.alice.GetNetworkCredential().Password
 ```
 
